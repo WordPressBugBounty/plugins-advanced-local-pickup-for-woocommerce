@@ -12,8 +12,9 @@ if ( !defined( 'ABSPATH' ) ) {
 } // Exit if accessed directly
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Plugin installation/migration file. All queries are one-time schema-migration operations on the plugin's own table using %1s/%2s identifier placeholders (table name is $wpdb->prefix-derived and safe). Caching is not applicable to schema changes.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established public class name; renaming breaks existing installs and the ALP Pro bridge.
 
-class WC_Local_Pickup_Install { 
+class WC_Local_Pickup_Install {
 
 	/**
 	 * Instance of this class.

@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Established `alp_` public helper names used across the plugin and the ALP Pro bridge; renaming would break backward compatibility with existing installs.
+
 /**
  * Add the in-plugin UTM convention to a zorem.com link.
  *

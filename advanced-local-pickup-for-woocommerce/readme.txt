@@ -2,11 +2,11 @@
 Contributors: zorem,gaurav1092,eranzorem,virendesai
 Tags: local pickup, click and collect, in-store pickup, ready for pickup, pickup notifications
 Requires at least: 5.5
-Tested up to: 7.1.3
-Stable tag: 1.9.4
+Tested up to: 7.1.5
+Stable tag: 1.9.5
 Requires PHP: 7.0
 WC requires at least: 5.0
-WC tested up to: 11.2.1
+WC tested up to: 11.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,7 +112,7 @@ Advanced Local Pickup is tested and compatible with:
 
 = Translations =
 
-Advanced Local Pickup is fully translatable. Current translations include English, German, Spanish, French, Hebrew, Italian, and Danish.
+Advanced Local Pickup is fully translatable. Current translations include English, German, Spanish, French, Hebrew, and Italian.
 
 [Translate into your language →](https://translate.wordpress.org/projects/wp-plugins/advanced-local-pickup-for-woocommerce)
 
@@ -123,7 +123,7 @@ Advanced Local Pickup is fully translatable. Current translations include Englis
 
 = More Plugins by Zorem =
 
-* [Advanced Shipment Tracking for WooCommerce](https://www.zorem.com/product/woocommerce-advanced-shipment-tracking/) — The #1 WooCommerce shipment tracking plugin. Trusted by 70,000+ stores.
+* [Advanced Shipment Tracking for WooCommerce](https://www.zorem.com/product/woocommerce-advanced-shipment-tracking/) — The #1 WooCommerce shipment tracking plugin. Trusted by 80,000+ stores.
 * [SMS for WooCommerce](https://www.zorem.com/product/sms-for-woocommerce/) — Automated SMS order and shipping notifications via Twilio, WhatsApp, and 18 other providers.
 * [Zorem Returns](https://www.zorem.com/product/zorem-returns/) — Self-service returns, exchanges, and store credit management for WooCommerce.
 * [Customer Email Verification PRO](https://www.zorem.com/product/customer-email-verification/) — Block fake accounts and spam orders with OTP-based email verification.
@@ -215,17 +215,17 @@ Two: **Ready for Pickup** and **Picked Up**. Both appear in the WooCommerce orde
 
 Yes. Pickup instructions can be displayed on the order received page straight after checkout, and optionally in the Processing order email, so customers know where and when to collect before the order is even ready.
 
-== Upgrade Notice ==
-
-= 1.9.4 =
-Security release — the email customizer REST routes now require authentication. Recommended for all stores.
-
 == Changelog ==
 
+= 1.9.5 = 
+* Enhancement – BFCM 2026 — Admin notice + settings page banner (CBR free).
+* Dev – Tested with WooCommerce 10.3.0 and WordPress 7.1.5.
+
 = 1.9.4 =
-* Security – The email customizer REST routes now require authentication.
-* Enhancement – Added an in-plugin upgrade panel.
-* Dev – Tested with WooCommerce 11.2.1 and WordPress 7.1.3.
+* Improved – [Security] ALP Free: check customizer for unauthenticated REST routes (same as AST PRO).
+* Improved – Bump "Tested up to" WordPress version to 7.1 — Local Pickup Free.
+* Enhancement – Add an in-plugin upgrade surface matching the AST pattern.
+* Dev – Tested with WooCommerce 10.2.1 and WordPress 7.1.3.
 
 = 1.9.3 =
 * Improved – Renamed the plugin to Advanced Local Pickup for WooCommerce, matching the plugin slug and Advanced Local Pickup PRO. The plugin slug, settings and all existing data are unchanged.

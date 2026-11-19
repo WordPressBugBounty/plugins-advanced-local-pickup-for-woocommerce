@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- %1s / %2s used for identifiers (table/column names) derived from $wpdb->prefix — safe internal values.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only admin display screens read GET vars after capability check; write endpoints verify via check_admin_referer() explicitly.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Fires third-party integration hooks (WPML `wpml_register_single_string`) whose names are established by external plugins.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established public class name; renaming breaks existing installs and the ALP Pro bridge.
 
 class WC_Local_Pickup_Admin {
 
@@ -156,6 +157,13 @@ class WC_Local_Pickup_Admin {
 					<a class="zui-tabs__item zui-tabs__item--gopro<?php echo ( 'go-pro' === $active_tab ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tab_base . '&tab=go-pro' ); ?>" data-tab="go-pro" data-label="<?php esc_attr_e( 'Go Pro', 'advanced-local-pickup-for-woocommerce' ); ?>"<?php echo ( 'go-pro' === $active_tab ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Go Pro', 'advanced-local-pickup-for-woocommerce' ); ?> <span class="zui-tabs__sparkle">&#10024;</span></a>
 				</nav>
 			</header>
+
+			<?php
+			// Black Friday ALP PRO banner, shown only while the sale runs (Nov 19 – Dec 1, 2026).
+			if ( class_exists( 'WC_ALP_Admin_Notices_Under_WC_Admin' ) && WC_ALP_Admin_Notices_Under_WC_Admin::alp_is_bfcm_running() ) {
+				include 'views/zui-pro-offer-banner.php';
+			}
+			?>
 
 			<div class="woocommerce wclp_admin_layout">
 				<div class="wclp_admin_content">

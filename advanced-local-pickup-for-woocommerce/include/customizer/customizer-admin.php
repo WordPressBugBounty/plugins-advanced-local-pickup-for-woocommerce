@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only preview endpoints read GET vars after capability check; write endpoints (REST) permission-check + sanitize inputs individually.
 // phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only display endpoints; values are output through esc_* or wp_kses_post before being echoed.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Customizer email/preview hooks use `self::$screen_id` (`alp_customizer_...`) which acts as the plugin prefix at runtime.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established public class name; renaming breaks existing installs and the ALP Pro bridge.
 
 class WC_Local_Pickup_Customizer {
 	
@@ -206,7 +207,7 @@ class WC_Local_Pickup_Customizer {
 
 		return new WP_Error(
 			'rest_forbidden',
-			esc_html__( 'You do not have permission to access this endpoint.', 'zorem-local-pickup' ),
+			esc_html__( 'You do not have permission to access this endpoint.', 'advanced-local-pickup-for-woocommerce' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}

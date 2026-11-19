@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Dismiss link handler verifies nonce via wp_verify_nonce() explicitly; admin_notices display simply reads $_GET['page'] to conditionally suppress the notice.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Function is the singleton accessor for the class of the same name; renaming would break backward compatibility with existing installs.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established public class name; renaming would break backward compatibility with existing installs.
 
 class WC_ALP_Admin_Notices_Under_WC_Admin {
 
@@ -26,6 +27,27 @@ class WC_ALP_Admin_Notices_Under_WC_Admin {
 
 	/** Screens the milestone card is allowed to appear on (where pickup work happens). */
 	const ORDER_SCREENS = array( 'edit-shop_order', 'shop_order', 'woocommerce_page_wc-orders' );
+
+	/** First moment of the Black Friday sale (site timezone). */
+	const BFCM_START = '2026-11-19 00:00:00';
+
+	/** Last moment of the Black Friday sale (site timezone, inclusive). */
+	const BFCM_END = '2026-12-01 23:59:59';
+
+	/** Black Friday coupon code. */
+	const BFCM_COUPON = 'BFCM40';
+
+	/** Black Friday discount, as shown to the customer. */
+	const BFCM_DISCOUNT = '40%';
+
+	/** Regular Advanced Local Pickup Pro single-site yearly price (zorem.com). */
+	const BFCM_REGULAR_PRICE = '$129';
+
+	/** Advanced Local Pickup Pro price after the Black Friday discount. */
+	const BFCM_SALE_PRICE = '$77.40';
+
+	/** User meta key set when a user dismisses the Black Friday notice. */
+	const BFCM_DISMISSED_META = 'alp_bfcm_2026_notice_dismissed';
 
 	/**
 	 * Initialize the main plugin function
@@ -64,6 +86,11 @@ class WC_ALP_Admin_Notices_Under_WC_Admin {
 		add_action( 'admin_notices', array( $this, 'alp_pickup_milestone_notice' ) );
 		add_action( 'admin_init', array( $this, 'alp_handle_milestone_dismiss' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'alp_milestone_notice_styles' ), 20 );
+
+		// Black Friday 2026 Advanced Local Pickup Pro sale (ZUI plugin notice, dismissible per user).
+		add_action( 'admin_enqueue_scripts', array( $this, 'alp_bfcm_notice_styles' ), 20 );
+		add_action( 'admin_notices', array( $this, 'alp_bfcm_notice' ) );
+		add_action( 'admin_init', array( $this, 'alp_bfcm_notice_ignore' ) );
 
 		// Review request notice (ZUI plugin-notice card)
 		// add_action( 'admin_notices', array( $this, 'alp_free_review_notice' ) );
@@ -160,7 +187,8 @@ class WC_ALP_Admin_Notices_Under_WC_Admin {
 	*/
 	public function alp_pro194_notice_styles() {
 
-		if ( ( isset( $_GET['page'] ) && 'local_pickup' === $_GET['page'] ) || get_option( 'alp_notice_dismiss194' ) ) {
+		// The Black Friday notice replaces this nudge while the sale runs.
+		if ( self::alp_is_bfcm_running() || ( isset( $_GET['page'] ) && 'local_pickup' === $_GET['page'] ) || get_option( 'alp_notice_dismiss194' ) ) {
 			return;
 		}
 
@@ -174,6 +202,11 @@ class WC_ALP_Admin_Notices_Under_WC_Admin {
 
 		// Exclude the notice from the plugin's own settings page.
 		if ( isset( $_GET['page'] ) && 'local_pickup' === $_GET['page'] ) {
+			return;
+		}
+
+		// The Black Friday notice replaces this nudge while the sale runs.
+		if ( self::alp_is_bfcm_running() ) {
 			return;
 		}
 
@@ -313,6 +346,187 @@ class WC_ALP_Admin_Notices_Under_WC_Admin {
 			<a class="zui-pnotice__close" href="<?php echo esc_url( $dismiss_url ); ?>" aria-label="<?php esc_attr_e( 'Dismiss', 'advanced-local-pickup-for-woocommerce' ); ?>">&times;</a>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Black Friday sale end as a Unix timestamp.
+	 *
+	 * @return int
+	 */
+	public static function alp_get_bfcm_end_ts() {
+		return ( new DateTimeImmutable( self::BFCM_END, wp_timezone() ) )->getTimestamp();
+	}
+
+	/**
+	 * Whether the Black Friday sale is running right now.
+	 *
+	 * @return bool
+	 */
+	public static function alp_is_bfcm_running() {
+		$alp_start = ( new DateTimeImmutable( self::BFCM_START, wp_timezone() ) )->getTimestamp();
+		$alp_now   = time();
+
+		return $alp_now >= $alp_start && $alp_now <= self::alp_get_bfcm_end_ts();
+	}
+
+	/**
+	 * Advanced Local Pickup Pro link for a Black Friday placement.
+	 *
+	 * @param string $placement Placement slug for utm_content.
+	 * @return string
+	 */
+	public static function alp_get_bfcm_url( $placement ) {
+		return alp_utm_url( 'https://www.zorem.com/product/zorem-local-pickup-pro/', $placement, 'black-friday-2026' );
+	}
+
+	/**
+	 * Upgrade button label, e.g. "Upgrade → $77.40".
+	 *
+	 * @return string
+	 */
+	public static function alp_get_bfcm_button_label() {
+		/* translators: %s: Advanced Local Pickup Pro price after the Black Friday discount, e.g. $77.40. */
+		$alp_label = __( 'Upgrade → %s', 'advanced-local-pickup-for-woocommerce' );
+		return sprintf( $alp_label, self::BFCM_SALE_PRICE );
+	}
+
+	/**
+	 * Black Friday headline.
+	 *
+	 * @return string
+	 */
+	public static function alp_get_bfcm_title() {
+		/* translators: %s: discount, e.g. 40%. */
+		$alp_title = __( 'Black Friday: %s off Advanced Local Pickup Pro — only sale of the year', 'advanced-local-pickup-for-woocommerce' );
+		return sprintf( $alp_title, self::BFCM_DISCOUNT );
+	}
+
+	/**
+	 * Print the offer detail line: coupon, price, terms and end date.
+	 */
+	public static function render_alp_bfcm_meta() {
+		/* translators: %s: date the Black Friday sale ends. */
+		$alp_ends = __( 'Ends %s', 'advanced-local-pickup-for-woocommerce' );
+		$alp_ends = sprintf( $alp_ends, date_i18n( get_option( 'date_format' ), self::alp_get_bfcm_end_ts() ) );
+		?>
+		<span class="alp-bfcm-meta">
+			<span class="alp-bfcm-meta__item">
+				<?php esc_html_e( 'Use code', 'advanced-local-pickup-for-woocommerce' ); ?>
+				<code class="alp-bfcm-meta__code"><?php echo esc_html( self::BFCM_COUPON ); ?></code>
+				<?php esc_html_e( 'at checkout', 'advanced-local-pickup-for-woocommerce' ); ?>
+			</span>
+			<span class="alp-bfcm-meta__item">
+				<s class="alp-bfcm-meta__was"><?php echo esc_html( self::BFCM_REGULAR_PRICE ); ?></s>
+				&rarr;
+				<strong class="alp-bfcm-meta__now"><?php echo esc_html( self::BFCM_SALE_PRICE ); ?></strong>
+			</span>
+			<span class="alp-bfcm-meta__item"><?php esc_html_e( 'New purchases only', 'advanced-local-pickup-for-woocommerce' ); ?></span>
+			<span class="alp-bfcm-meta__item"><?php echo esc_html( $alp_ends ); ?></span>
+		</span>
+		<?php
+	}
+
+	/**
+	 * Whether the Black Friday notice should show on this request.
+	 *
+	 * Rules: only during the sale, store managers only, not on the plugin's own
+	 * settings page (which carries its own messaging) and hidden for a user
+	 * once they dismiss it.
+	 *
+	 * @return bool
+	 */
+	public function should_show_alp_bfcm_notice() {
+		if ( ! self::alp_is_bfcm_running() || ! current_user_can( 'manage_woocommerce' ) ) {
+			return false;
+		}
+
+		if ( get_user_meta( get_current_user_id(), self::BFCM_DISMISSED_META, true ) ) {
+			return false;
+		}
+
+		// Read-only check of which admin screen we are on, not form processing.
+		if ( isset( $_GET['page'] ) && 'local_pickup' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Load the ZUI plugin-notice component on screens that show the notice.
+	 */
+	public function alp_bfcm_notice_styles() {
+		if ( ! $this->should_show_alp_bfcm_notice() ) {
+			return;
+		}
+
+		$zui_version_file = wc_local_pickup()->get_plugin_path() . '/assets/zui/VERSION';
+		$zui_version      = is_readable( $zui_version_file ) ? trim( file_get_contents( $zui_version_file ) ) : wc_local_pickup()->version;
+
+		wp_enqueue_style( 'alp-zui-pnotice', wc_local_pickup()->plugin_dir_url() . 'assets/zui/css/components/plugin-notice.css', array(), $zui_version );
+		wp_add_inline_style(
+			'alp-zui-pnotice',
+			// Full width: clear the floated Screen Options / Help tabs and keep core's 20px right gutter.
+			'.zui-pnotice.alp-bfcm-notice{clear:both;width:auto;margin-inline-end:20px;--zui-pnotice-accent:#0f172a;--zui-pnotice-avatar-bg:#0f172a;--zui-pnotice-avatar-color:#fbbf24}'
+			. '@media (max-width:782px){.zui-pnotice.alp-bfcm-notice{margin-inline-end:10px}}'
+			. '.alp-bfcm-notice .zui-pnotice__close{text-decoration:none}'
+			. '.alp-bfcm-meta{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px;font-size:13px;line-height:1.6;color:var(--zui-text-muted,#64748b)}'
+			. '.alp-bfcm-meta__item{display:inline-flex;align-items:center;gap:5px}'
+			. '.alp-bfcm-meta__item+.alp-bfcm-meta__item:before{content:"\00b7";margin-inline-end:6px;color:var(--zui-text-muted,#94a3b8)}'
+			. '.alp-bfcm-meta__code{display:inline-block;margin:0;padding:1px 8px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:4px;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;user-select:all}'
+			. '.alp-bfcm-meta__was{color:#94a3b8}'
+			. '.alp-bfcm-meta__now{color:#0f172a;font-weight:700}'
+		);
+	}
+
+	/**
+	 * Black Friday notice - 40% off Advanced Local Pickup Pro with coupon BFCM40.
+	 */
+	public function alp_bfcm_notice() {
+		if ( ! $this->should_show_alp_bfcm_notice() ) {
+			return;
+		}
+
+		$dismiss_url = wp_nonce_url( add_query_arg( 'alp-bfcm-notice-dismiss', '1' ), 'alp_bfcm_notice_dismiss', 'alp_bfcm_nonce' );
+		?>
+		<div class="zui-pnotice alp-bfcm-notice" role="status">
+			<span class="zui-pnotice__avatar" aria-hidden="true">
+				<svg class="zui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+			</span>
+
+			<div class="zui-pnotice__body">
+				<strong class="zui-pnotice__title"><?php echo esc_html( self::alp_get_bfcm_title() ); ?></strong>
+				<p class="zui-pnotice__text"><?php self::render_alp_bfcm_meta(); ?></p>
+
+				<div class="zui-pnotice__actions">
+					<a class="zui-pnotice__btn" href="<?php echo esc_url( self::alp_get_bfcm_url( 'bfcm-admin-notice' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( self::alp_get_bfcm_button_label() ); ?></a>
+				</div>
+			</div>
+
+			<a class="zui-pnotice__close" href="<?php echo esc_url( $dismiss_url ); ?>" aria-label="<?php esc_attr_e( 'Dismiss this notice.', 'advanced-local-pickup-for-woocommerce' ); ?>">&times;</a>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Hide the Black Friday notice for the current user after a nonce-checked dismiss.
+	 */
+	public function alp_bfcm_notice_ignore() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified below before anything is saved.
+		$alp_dismiss_requested = isset( $_GET['alp-bfcm-notice-dismiss'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is the nonce value itself.
+		$alp_notice_nonce = isset( $_GET['alp_bfcm_nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['alp_bfcm_nonce'] ) ) : '';
+
+		if ( ! $alp_dismiss_requested || '' === $alp_notice_nonce ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( $alp_notice_nonce, 'alp_bfcm_notice_dismiss' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		update_user_meta( get_current_user_id(), self::BFCM_DISMISSED_META, time() );
+		wp_safe_redirect( remove_query_arg( array( 'alp-bfcm-notice-dismiss', 'alp_bfcm_nonce' ) ) );
+		exit;
 	}
 
 }

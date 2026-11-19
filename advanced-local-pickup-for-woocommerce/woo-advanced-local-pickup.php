@@ -6,13 +6,13 @@
 * Description: Enhance your WooCommerce store's local pickup service with Advanced Local Pickup for WooCommerce. This powerful tool expands on the standard Local Pickup shipping method, offering a streamlined and efficient way to manage in-store pickups. Simplify your process and improve customer satisfaction with Advanced Local Pickup for WooCommerce.
 * Author: zorem
 * Author URI: https://www.zorem.com/
-* Version: 1.9.4
+* Version: 1.9.5
 * License: GPLv2 or later
 * License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * Text Domain: advanced-local-pickup-for-woocommerce
 * Domain Path: /lang/
 * WC requires at least: 4.0
-* WC tested up to: 11.2.1
+* WC tested up to: 11.3.0
 * Requires Plugins: woocommerce
 */
 
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Direct queries only on plugin's own {$wpdb->prefix}alp_pickup_location table; used for one-time table create + reassign helper. Caching not applicable.
 // phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder -- %1s used for identifier (table name) derived from $wpdb->prefix.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Uninstall/reassign form is admin-only; nonce is verified inside reassign_order_status() via check_ajax_referer( 'alp-ajax-nonce' ).
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Global helpers (wc_local_pickup, zorem_tracking, WC_LOCAL_PICKUP_TEMPLATE_PATH) established as the plugin's public API; renaming breaks backward compatibility with existing sites.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Global helpers (wc_local_pickup, zorem_tracking, WC_LOCAL_PICKUP_TEMPLATE_PATH) and the main Woocommerce_Local_Pickup class are established as the plugin's public API; renaming breaks backward compatibility with existing sites.
 
 class Woocommerce_Local_Pickup {
 	
@@ -32,7 +32,7 @@ class Woocommerce_Local_Pickup {
 	 *
 	 * @var string
 	 */
-	public $version = '1.9.4';
+	public $version = '1.9.5';
 	public $admin;
 	public $install;
 	public $table;
@@ -339,8 +339,13 @@ class Woocommerce_Local_Pickup {
 			$alp_zui_version = $this->version;
 		}
 		wp_enqueue_style( 'alp-zui', plugin_dir_url( __FILE__ ) . 'assets/zui/css/zui.css', array(), $alp_zui_version );
-		if ( file_exists( $this->get_plugin_path() . '/assets/zui/css/alp-overrides.css' ) ) {
-			wp_enqueue_style( 'alp-zui-overrides', plugin_dir_url( __FILE__ ) . 'assets/zui/css/alp-overrides.css', array( 'alp-zui' ), $alp_zui_version );
+		$alp_overrides_css_path = $this->get_plugin_path() . '/assets/zui/css/alp-overrides.css';
+		if ( file_exists( $alp_overrides_css_path ) ) {
+			// filemtime() so alp-overrides.css edits cache-bust automatically — the
+			// VERSION file only bumps on a full ZUI library sync, which would leave
+			// local override edits (e.g. the Black Friday banner) serving a stale copy.
+			$alp_overrides_ver = filemtime( $alp_overrides_css_path );
+			wp_enqueue_style( 'alp-zui-overrides', plugin_dir_url( __FILE__ ) . 'assets/zui/css/alp-overrides.css', array( 'alp-zui' ), $alp_overrides_ver );
 		}
 		wp_enqueue_script( 'alp-zui', plugin_dir_url( __FILE__ ) . 'assets/zui/js/zui.js', array(), $alp_zui_version, true );
 		if ( file_exists( $this->get_plugin_path() . '/assets/zui/js/zui-app.js' ) ) {
@@ -415,8 +420,14 @@ class Woocommerce_Local_Pickup {
 		wp_register_script( 'wc-jquery-blockui', WC()->plugin_url() . '/assets/js/jquery-blockui/jquery.blockUI' . $suffix . '.js', array( 'jquery' ), '2.70', true );
 		wp_enqueue_script( 'wc-jquery-blockui' );
 		
-		$ready_pickup_count = wc_orders_count( 'ready-pickup' );
-		$pickup_count = wc_orders_count( 'pickup' );
+		// Count via wc_get_orders() rather than wc_orders_count(): the latter
+		// normalises the custom status to "wc-ready-pickup" and then reads it
+		// from an internal status→count map that only contains statuses with at
+		// least one order, emitting an "Undefined array key" warning when the
+		// custom status has zero orders. wc_get_orders() is warning-free and
+		// HPOS-compatible.
+		$ready_pickup_count = count( wc_get_orders( array( 'status' => 'ready-pickup', 'limit' => -1, 'return' => 'ids' ) ) );
+		$pickup_count       = count( wc_get_orders( array( 'status' => 'pickup', 'limit' => -1, 'return' => 'ids' ) ) );
 		
 		$order_statuses = wc_get_order_statuses();
 		unset($order_statuses['wc-ready-pickup']);				
