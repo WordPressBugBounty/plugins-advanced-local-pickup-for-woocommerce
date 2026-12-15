@@ -6,13 +6,13 @@
 * Description: Enhance your WooCommerce store's local pickup service with Advanced Local Pickup for WooCommerce. This powerful tool expands on the standard Local Pickup shipping method, offering a streamlined and efficient way to manage in-store pickups. Simplify your process and improve customer satisfaction with Advanced Local Pickup for WooCommerce.
 * Author: zorem
 * Author URI: https://www.zorem.com/
-* Version: 1.9.5
+* Version: 1.9.6
 * License: GPLv2 or later
 * License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * Text Domain: advanced-local-pickup-for-woocommerce
 * Domain Path: /lang/
 * WC requires at least: 4.0
-* WC tested up to: 11.3.0
+* WC tested up to: 11.3.2
 * Requires Plugins: woocommerce
 */
 
@@ -32,12 +32,13 @@ class Woocommerce_Local_Pickup {
 	 *
 	 * @var string
 	 */
-	public $version = '1.9.5';
+	public $version = '1.9.6';
 	public $admin;
 	public $install;
 	public $table;
 	public $plugin_path;
 	public $customizer;
+	public $checkout_block;
 	
 	/**
 	 * Constructor
@@ -149,8 +150,27 @@ class Woocommerce_Local_Pickup {
 		$this->install = WC_Local_Pickup_install::get_instance();
 
 		//customizer
-		require_once $this->get_plugin_path() . '/include/customizer/customizer-admin.php';	
+		require_once $this->get_plugin_path() . '/include/customizer/customizer-admin.php';
 		$this->customizer = WC_Local_Pickup_Customizer::get_instance();
+
+		// WooCommerce Checkout Block (Gutenberg) integration.
+		require_once $this->get_plugin_path() . '/include/class-wclp-checkout-block.php';
+		$this->checkout_block = WCLP_Checkout_Block::get_instance();
+
+		// Shared Zorem MCP package + this plugin's AI tools (Abilities API / Agents OS).
+		// The highest zorem-mcp VERSION offered on the request boots; the rest stand down.
+		// When PRO is active this never runs (free stands down entirely) — PRO ships its own copy.
+		$mcp_bootstrap = $this->get_plugin_path() . '/zorem-mcp/bootstrap.php';
+		if ( file_exists( $mcp_bootstrap ) ) {
+			require_once $mcp_bootstrap;
+			zorem_mcp_register_package(
+				trim( (string) file_get_contents( $this->get_plugin_path() . '/zorem-mcp/VERSION' ) ),
+				$this->get_plugin_path() . '/zorem-mcp'
+			);
+
+			require_once $this->get_plugin_path() . '/include/class-wclp-mcp-bridge.php';
+			WCLP_MCP_Bridge::init();
+		}
 	}
 
 	/**
@@ -321,6 +341,10 @@ class Woocommerce_Local_Pickup {
 		
 		wp_enqueue_style('select2-wclp', plugins_url('assets/css/select2.min.css', __FILE__ ), array(), $this->version);
 		wp_enqueue_script('select2-wclp', plugins_url('assets/js/select2.min.js', __FILE__), array(), $this->version, true);
+
+		// Agents OS tab (promo page styles). filemtime() so edits cache-bust automatically.
+		$alp_aos_css = $this->get_plugin_path() . '/assets/css/alp-agents-os.css';
+		wp_enqueue_style( 'alp-agents-os', plugins_url( 'assets/css/alp-agents-os.css', __FILE__ ), array(), file_exists( $alp_aos_css ) ? filemtime( $alp_aos_css ) : $this->version );
 		
 		wp_register_script( 'wc-jquery-tiptip', WC()->plugin_url() . '/assets/js/jquery-tiptip/jquery.tipTip.min.js', array( 'jquery', 'dompurify' ), WC_VERSION, true );
 
@@ -587,6 +611,7 @@ wc_local_pickup();
 add_action( 'before_woocommerce_init', function() {
 	if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
 		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
 	}
 } );
 

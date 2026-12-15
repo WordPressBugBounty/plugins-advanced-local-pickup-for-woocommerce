@@ -1,0 +1,48 @@
+/**
+ * ALP Free — classic checkout pickup details box.
+ *
+ * The shared pickup-instruction template renders Address / Hours as two
+ * 50% table-cells, which breaks inside the narrow order-review column.
+ * Scope overrides to the checkout row only: stack the boxes vertically
+ * and size the headings for the sidebar. The thank-you page, My Account
+ * and emails keep the template's own layout.
+ *
+ * --wclp-border-color is set via wp_add_inline_style from the customizer
+ * border color so the merged box borders always match.
+ */
+
+tr.wclp-checkout-pickup-details > td {
+	padding-top: 0;
+}
+
+.wclp-checkout-pickup-details .local_pickup_email_title {
+	font-size: 1.15em;
+	margin: 0 0 8px !important;
+}
+
+.wclp-checkout-pickup-details .wclp_mail_address {
+	display: block;
+	margin: 8px 0 0;
+}
+
+.wclp-checkout-pickup-details .wclp_location_box {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Stacked: restore the left border the side-by-side layout removed and
+   merge the touching horizontal borders instead. */
+.wclp-checkout-pickup-details .wclp_location_box2 {
+	border-left: 1px solid var(--wclp-border-color, #e0e0e0) !important;
+	border-top: 0 !important;
+}
+
+.wclp-checkout-pickup-details .wclp_location_box_heading {
+	font-size: 14px;
+}
+
+.wclp-checkout-pickup-details .wclp_location_box_content {
+	font-size: 14px;
+	line-height: 1.5;
+}

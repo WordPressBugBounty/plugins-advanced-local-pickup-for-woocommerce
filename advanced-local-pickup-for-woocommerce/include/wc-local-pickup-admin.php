@@ -77,6 +77,8 @@ class WC_Local_Pickup_Admin {
 		add_action( 'woocommerce_view_order', array( $this, 'add_location_address_detail_order' ), 10, 2 );
 		
 		add_action( 'woocommerce_order_details_before_order_table', array( $this, 'add_location_address_detail_order_received' ), 10, 2 );
+
+		add_action( 'woocommerce_review_order_after_shipping', array( $this, 'add_location_address_detail_checkout' ) );
 		
 		add_action( 'admin_footer', array( $this, 'footer_function' ), 1 );
 		
@@ -154,6 +156,7 @@ class WC_Local_Pickup_Admin {
 				<nav class="zui-tabs" aria-label="<?php esc_attr_e( 'ALP modules', 'advanced-local-pickup-for-woocommerce' ); ?>">
 					<a class="zui-tabs__item<?php echo ( 'settings' === $active_tab ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tab_base . '&tab=settings' ); ?>" data-tab="settings" data-label="<?php esc_attr_e( 'Settings', 'advanced-local-pickup-for-woocommerce' ); ?>"<?php echo ( 'settings' === $active_tab ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Settings', 'advanced-local-pickup-for-woocommerce' ); ?></a>
 					<a class="zui-tabs__item<?php echo ( 'locations' === $active_tab ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tab_base . '&tab=locations' ); ?>" data-tab="locations" data-label="<?php esc_attr_e( 'Pickup Location', 'advanced-local-pickup-for-woocommerce' ); ?>"<?php echo ( 'locations' === $active_tab ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Pickup Location', 'advanced-local-pickup-for-woocommerce' ); ?></a>
+					<a class="zui-tabs__item<?php echo ( 'agents-os' === $active_tab ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tab_base . '&tab=agents-os' ); ?>" data-tab="agents-os" data-label="<?php esc_attr_e( 'Agents OS', 'advanced-local-pickup-for-woocommerce' ); ?>"<?php echo ( 'agents-os' === $active_tab ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Agents OS', 'advanced-local-pickup-for-woocommerce' ); ?></a>
 					<a class="zui-tabs__item zui-tabs__item--gopro<?php echo ( 'go-pro' === $active_tab ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tab_base . '&tab=go-pro' ); ?>" data-tab="go-pro" data-label="<?php esc_attr_e( 'Go Pro', 'advanced-local-pickup-for-woocommerce' ); ?>"<?php echo ( 'go-pro' === $active_tab ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Go Pro', 'advanced-local-pickup-for-woocommerce' ); ?> <span class="zui-tabs__sparkle">&#10024;</span></a>
 				</nav>
 			</header>
@@ -174,6 +177,10 @@ class WC_Local_Pickup_Admin {
 
 					echo '<div class="zui-tab-panel" data-tab="locations"' . ( 'locations' === $active_tab ? '' : ' hidden' ) . '>';
 					require 'views/wclp_locations_tab.php';
+					echo '</div>';
+
+					echo '<div class="zui-tab-panel" data-tab="agents-os"' . ( 'agents-os' === $active_tab ? '' : ' hidden' ) . '>';
+					require 'views/wclp_agents_os_tab.php';
 					echo '</div>';
 
 					echo '<div class="zui-tab-panel" data-tab="go-pro"' . ( 'go-pro' === $active_tab ? '' : ' hidden' ) . '>';
@@ -505,7 +512,55 @@ class WC_Local_Pickup_Admin {
 		return $bulk_actions;		
 	}
 	
-	public function add_location_address_detail_order_received( $order_id ) {		
+	/*
+	* Display the default pickup location details on the classic checkout
+	* (inside the review-order table) when a local pickup method is chosen.
+	* Hooked to woocommerce_review_order_after_shipping, which only exists in
+	* the checkout review-order template and is re-rendered by the
+	* update_order_review AJAX on every shipping method change — so the row
+	* appears/disappears automatically without any custom JS. Deliberately
+	* not gated on is_checkout(): that is false during the wc-ajax refresh.
+	*/
+	public function add_location_address_detail_checkout() {
+
+		if ( ! function_exists( 'WC' ) || null === WC()->session ) {
+			return;
+		}
+
+		$chosen = WC()->session->get( 'chosen_shipping_methods' );
+		if ( empty( $chosen ) || ! is_array( $chosen ) ) {
+			return;
+		}
+
+		// Rate IDs are formatted `method_id:instance_id` (e.g. local_pickup:3).
+		$is_pickup = false;
+		foreach ( $chosen as $rate_id ) {
+			$method_id = strtok( (string) $rate_id, ':' );
+			if ( in_array( $method_id, array( 'local_pickup', 'pickup_location' ), true ) ) {
+				$is_pickup = true;
+				break;
+			}
+		}
+
+		if ( ! $is_pickup ) {
+			return;
+		}
+
+		if ( ! isset( wc_local_pickup()->checkout_block ) ) {
+			return;
+		}
+
+		$payload = wc_local_pickup()->checkout_block->get_pickup_details_payload();
+		if ( empty( $payload['hasLocation'] ) || empty( $payload['instructionHtml'] ) ) {
+			return;
+		}
+
+		echo '<tr class="wclp-checkout-pickup-details"><td colspan="2">';
+		echo $payload['instructionHtml']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered by templates/myaccount/pickup-instruction.php, which escapes all output.
+		echo '</td></tr>';
+	}
+
+	public function add_location_address_detail_order_received( $order_id ) {
 		
 		$wclp_show_pickup_instruction = get_option('wclp_show_pickup_instruction');
 		
@@ -532,7 +587,7 @@ class WC_Local_Pickup_Admin {
 		if ( !isset($shipping_method ) ) {
 			return;
 		}
-		if ( isset($shipping_method ) && 'local_pickup' != $shipping_method ) {
+		if ( isset($shipping_method ) && ! in_array( $shipping_method, array( 'local_pickup', 'pickup_location' ), true ) ) {
 			return;
 		}
 		
@@ -627,7 +682,7 @@ class WC_Local_Pickup_Admin {
 		if ( !isset($shipping_method ) ) {
 			return;
 		}
-		if ( isset($shipping_method ) && 'local_pickup' != $shipping_method ) {
+		if ( isset($shipping_method ) && ! in_array( $shipping_method, array( 'local_pickup', 'pickup_location' ), true ) ) {
 			return;		
 		}
 		
@@ -709,7 +764,7 @@ class WC_Local_Pickup_Admin {
 		if ( !isset($shipping_method ) ) {
 			return;
 		}
-		if ( isset($shipping_method ) && 'local_pickup' != $shipping_method ) {
+		if ( isset($shipping_method ) && ! in_array( $shipping_method, array( 'local_pickup', 'pickup_location' ), true ) ) {
 			return;		
 		}
 		
@@ -798,7 +853,7 @@ class WC_Local_Pickup_Admin {
 		if ( !isset($shipping_method ) ) {
 			return;
 		}
-		if ( isset($shipping_method ) && 'local_pickup' != $shipping_method ) {
+		if ( isset($shipping_method ) && ! in_array( $shipping_method, array( 'local_pickup', 'pickup_location' ), true ) ) {
 			return;
 		}
 		
@@ -1316,7 +1371,7 @@ class WC_Local_Pickup_Admin {
 		if ( !isset($shipping_method ) ) {
 			return $actions;
 		}
-		if ( isset($shipping_method ) && 'local_pickup' != $shipping_method ) {
+		if ( isset($shipping_method ) && ! in_array( $shipping_method, array( 'local_pickup', 'pickup_location' ), true ) ) {
 			return $actions;
 		}
 		

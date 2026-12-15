@@ -730,7 +730,7 @@ $alp_locked_copy = array(
 			esc_html__( 'Self-serve customer pickup changes', 'advanced-local-pickup-for-woocommerce' ),
 			esc_html__( 'Per-product / per-category location rules', 'advanced-local-pickup-for-woocommerce' ),
 			esc_html__( 'Shipping & payment method filtering per location', 'advanced-local-pickup-for-woocommerce' ),
-			esc_html__( 'WooCommerce Checkout Block (Gutenberg) support', 'advanced-local-pickup-for-woocommerce' ),
+			esc_html__( 'Checkout Block pickup location selection & appointments', 'advanced-local-pickup-for-woocommerce' ),
 			esc_html__( 'Priority support', 'advanced-local-pickup-for-woocommerce' ),
 		);
 		$alp_upsell_url = alp_pro_upgrade_url( 'settings-upsell' );
