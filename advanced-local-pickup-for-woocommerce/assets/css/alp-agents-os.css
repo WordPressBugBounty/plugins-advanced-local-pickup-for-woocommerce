@@ -1,568 +1,721 @@
-/* ─── Agents OS tab (promo) ─── Zorem palette: Indigo #1E1B4B, Periwinkle #818CF8, Deep Indigo #4F46E5, White. */
+/* ─── Agents OS tab (Local Pickup Agent) ─── Zorem palette: Indigo #1E1B4B, Periwinkle #818CF8, Deep Indigo #4F46E5, White. */
 /* The tab runs edge to edge: drop the panel's 24px gutter on this tab only. */
-.zui-scope .zui-tab-panel[data-tab="agents-os"] {
+.zui-scope .zui-tab-panel[data-tab="agents-os"],
+.zui-scope .zui-tab-panel[data-tab-panel="agents-os"] {
 	padding: 0;
+	background: transparent;
 }
 
 .zui-scope .alp-aos-page {
 	margin: 0;
-	padding: 8px 28px 36px;
+	padding: 20px 28px 36px;
 	color: #1E1B4B;
-	background: linear-gradient(180deg, #EEF0FE 0%, #FFFFFF 520px);
+	background: #FFFFFF;
 }
 
-.zui-scope .alp-aos-hero {
+/* ─── Banner ───────────────────────────────────────────────────────────── */
+.zui-scope .alp-aos-banner {
 	display: grid;
-	grid-template-columns: 1.05fr 1fr;
-	gap: 24px;
+	grid-template-columns: auto 1.4fr 1fr;
+	gap: 30px;
+	align-items: start;
+	padding: 36px 40px;
+	background: #FFFFFF;
+	border: 1.5px solid #4F46E5;
+	border-radius: 26px;
+}
+
+.zui-scope .alp-aos-banner__icons {
+	display: inline-flex;
 	align-items: center;
-	padding: 30px 20px 24px;
+	gap: 12px;
+	margin-top: 2px;
+}
+
+.zui-scope .alp-aos-banner__tile {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 62px;
+	height: 62px;
+	border-radius: 16px;
+}
+
+.zui-scope .alp-aos-banner__tile--soft {
+	color: #4F46E5;
+	background: #E0E3FD;
+}
+
+.zui-scope .alp-aos-banner__tile--solid {
+	color: #FFFFFF;
+	background: #4F46E5;
+}
+
+.zui-scope .alp-aos-banner__plus {
+	color: #6B7280;
+	display: inline-flex;
+}
+
+.zui-scope .alp-aos-banner__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 14px;
 }
 
 .zui-scope .alp-aos-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	font-size: 18px;
-	font-weight: 800;
-	color: #4F46E5;
-	background: #E0E3FD;
-	border-radius: 12px;
+	gap: 6px;
+	padding: 6px 14px;
+	font-size: 12px;
+	font-weight: 700;
+	border-radius: 999px;
 }
 
-.zui-scope .alp-aos-hero__title {
-	margin: 18px 0 16px;
-	font-size: 46px;
-	font-weight: 900;
-	line-height: 1.08;
-	letter-spacing: -0.02em;
+.zui-scope .alp-aos-chip--works {
+	color: #4F46E5;
+	background: #E0E3FD;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.zui-scope .alp-aos-chip--agent {
+	color: #FFFFFF;
+	background: #4F46E5;
+	font-size: 13px;
+}
+
+.zui-scope .alp-aos-banner__title {
+	margin: 0 0 14px;
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1.18;
+	letter-spacing: -0.01em;
+	color: #1E1B4B;
+	max-width: 560px;
+}
+
+.zui-scope .alp-aos-banner__text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.65;
+	color: #4B4A6B;
+	max-width: 620px;
+}
+
+/* Offer card (right side of the banner). */
+.zui-scope .alp-aos-offer {
+	align-self: center;
+	padding: 26px 28px;
+	background: #EEF1FE;
+	border-radius: 18px;
+}
+
+.zui-scope .alp-aos-connected {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	padding: 10px 14px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #0A7D36;
+	background: #E7F7EC;
+	border: 1px solid #BFE8CD;
+	border-radius: 999px;
+}
+
+.zui-scope .alp-aos-offer__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 10px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: #92400E;
+}
+
+.zui-scope .alp-aos-offer__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #F59E0B;
+}
+
+.zui-scope .alp-aos-offer__line {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 18px;
+	font-size: 17px;
+	font-weight: 600;
 	color: #1E1B4B;
 }
 
-.zui-scope .alp-aos-hero__text {
-	max-width: 540px;
-	margin: 0 0 26px;
-	font-size: 17px;
-	line-height: 1.6;
-	color: #4B4A6B;
-}
-
-/* Coupon ticket (a button: click copies the code). */
-.zui-scope .alp-aos-ticket {
+/* Copyable coupon chip. */
+.zui-scope .alp-aos-code {
 	position: relative;
 	display: inline-flex;
-	align-items: stretch;
-	padding: 0;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
 	font: inherit;
-	color: #FFFFFF;
-	text-align: center;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 14px;
+	font-weight: 700;
+	color: #92400E;
+	background: #FEF3C7;
+	border: 1px dashed #F59E0B;
+	border-radius: 8px;
 	cursor: pointer;
-	background: linear-gradient(135deg, #1E1B4B, #4F46E5);
-	border: 0;
-	border-radius: 14px;
-	box-shadow: 0 14px 30px rgba(30, 27, 75, 0.3);
-	transition: transform 0.15s ease;
 }
 
-.zui-scope .alp-aos-ticket:hover {
-	transform: translateY(-1px);
-}
-
-.zui-scope .alp-aos-ticket:focus-visible {
-	outline: 3px solid #818CF8;
-	outline-offset: 3px;
-}
-
-.zui-scope .alp-aos-ticket::before,
-.zui-scope .alp-aos-ticket::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	width: 18px;
-	height: 18px;
-	margin-top: -9px;
-	background: #EEF0FE;
-	border-radius: 50%;
-}
-
-.zui-scope .alp-aos-ticket::before {
-	left: -9px;
-}
-
-.zui-scope .alp-aos-ticket::after {
-	right: -9px;
-}
-
-.zui-scope .alp-aos-ticket__code {
-	display: flex;
-	flex-direction: column;
-	padding: 14px 40px 12px;
-	border-right: 2px dashed rgba(255, 255, 255, 0.55);
-}
-
-.zui-scope .alp-aos-ticket__label {
-	font-size: 17px;
-	font-weight: 600;
-	color: #C7CCFB;
-}
-
-.zui-scope .alp-aos-ticket__value {
-	font-size: 40px;
-	font-weight: 900;
-	line-height: 1.1;
-	letter-spacing: 0.03em;
-}
-
-.zui-scope .alp-aos-ticket__off {
-	display: grid;
-	place-items: center;
-	padding: 0 20px;
-}
-
-.zui-scope .alp-aos-ticket__off > span {
-	padding: 10px 18px;
-	font-size: 26px;
-	font-weight: 900;
-	color: #FFFFFF;
-	background: #818CF8;
-	border-radius: 10px;
-}
-
-.zui-scope .alp-aos-ticket__copied {
+.zui-scope .alp-aos-code__copied {
 	position: absolute;
 	inset: 0;
-	display: grid;
-	place-items: center;
-	font-size: 22px;
-	font-weight: 800;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	font-family: inherit;
+	font-size: 12px;
 	color: #FFFFFF;
-	background: rgba(30, 27, 75, 0.92);
-	border-radius: 14px;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.15s ease;
+	background: #0A7D36;
+	border-radius: 7px;
 }
 
-.zui-scope .alp-aos-ticket.is-copied .alp-aos-ticket__copied {
-	opacity: 1;
+.zui-scope .alp-aos-code.is-copied .alp-aos-code__copied {
+	display: inline-flex;
 }
 
-.zui-scope .alp-aos-ticket__sparks {
-	position: absolute;
-	top: -34px;
-	right: -36px;
+.zui-scope .alp-aos-offer__ctas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
 }
 
+/* Buttons. */
 .zui-scope .alp-aos-cta {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	margin-top: 20px;
-	padding: 14px 28px;
-	font-size: 17px;
-	font-weight: 800;
-	color: #FFFFFF;
+	gap: 8px;
+	padding: 11px 20px;
+	font-size: 14px;
+	font-weight: 700;
 	text-decoration: none;
+	color: #FFFFFF;
 	background: #4F46E5;
-	border-radius: 12px;
-	box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
+	border-radius: 10px;
+	box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+	transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .zui-scope .alp-aos-cta:hover,
 .zui-scope .alp-aos-cta:focus {
 	color: #FFFFFF;
-	background: #1E1B4B;
+	background: #4338CA;
+	box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
 }
 
-.zui-scope .alp-aos-cta-note {
-	margin: 10px 0 0;
-	font-size: 12.5px;
-	color: #64748B;
-}
-
-/* Illustration. */
-.zui-scope .alp-aos-art {
-	position: relative;
-	height: 440px;
-}
-
-.zui-scope .alp-aos-art__dash {
-	position: absolute;
-	top: 36px;
-	right: 230px;
-	width: 120px;
-	height: 70px;
-	border-top: 3px dashed #818CF8;
-	border-left: 3px dashed #818CF8;
-	border-radius: 40px 0 0 0;
-	opacity: 0.7;
-}
-
-.zui-scope .alp-aos-art__mcp {
-	position: absolute;
-	top: 6px;
-	right: 70px;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 12px 20px;
-	font-size: 24px;
-	font-weight: 900;
-	color: #1E1B4B;
+.zui-scope .alp-aos-cta--ghost {
+	color: #4F46E5;
 	background: #FFFFFF;
-	border-radius: 18px;
-	box-shadow: 0 12px 28px rgba(30, 27, 75, 0.15);
+	border: 1.5px solid #C7CDF9;
+	box-shadow: none;
 }
 
-.zui-scope .alp-aos-art__mcp .zui-icon {
+.zui-scope .alp-aos-cta--ghost:hover,
+.zui-scope .alp-aos-cta--ghost:focus {
+	color: #4338CA;
+	background: #F5F7FF;
+	box-shadow: none;
+}
+
+/* ─── How it works ─────────────────────────────────────────────────────── */
+.zui-scope .alp-aos-hiw {
+	margin-top: 40px;
+}
+
+.zui-scope .alp-aos-eyebrow {
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
 	color: #4F46E5;
 }
 
-.zui-scope .alp-aos-laptop {
-	position: absolute;
-	top: 80px;
-	right: 10px;
-	width: 430px;
-}
-
-.zui-scope .alp-aos-laptop__screen {
-	height: 270px;
-	padding: 12px;
-	background: #1E1B4B;
-	border-radius: 18px;
-	box-shadow: 0 30px 60px rgba(30, 27, 75, 0.3);
-}
-
-.zui-scope .alp-aos-laptop__inner {
-	position: relative;
-	height: 100%;
-	background: linear-gradient(160deg, #C7CCFB, #A5AEFA 55%, #818CF8);
-	border-radius: 10px;
-}
-
-.zui-scope .alp-aos-laptop__dots {
-	position: absolute;
-	top: 10px;
-	left: 12px;
-	display: flex;
-	gap: 5px;
-}
-
-.zui-scope .alp-aos-laptop__dots i {
-	width: 7px;
-	height: 7px;
-	background: rgba(255, 255, 255, 0.7);
-	border-radius: 50%;
-}
-
-.zui-scope .alp-aos-laptop__base {
-	height: 16px;
-	margin: 0 -26px;
-	background: linear-gradient(180deg, #C7CCFB, #818CF8);
-	border-radius: 0 0 22px 22px;
-}
-
-.zui-scope .alp-aos-laptop__pair {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-}
-
-.zui-scope .alp-aos-tile {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	width: 128px;
-	height: 130px;
-	font-size: 18px;
+.zui-scope .alp-aos-hiw__title {
+	margin: 0 0 10px;
+	font-size: 26px;
 	font-weight: 800;
 	color: #1E1B4B;
-	background: #FFFFFF;
-	border-radius: 18px;
-	box-shadow: 0 12px 24px rgba(30, 27, 75, 0.18);
 }
 
-.zui-scope .alp-aos-tile__icon {
-	display: grid;
-	place-items: center;
-	width: 56px;
-	height: 56px;
-	border-radius: 14px;
+.zui-scope .alp-aos-hiw__text {
+	margin: 0 0 24px;
+	max-width: 760px;
+	font-size: 15px;
+	line-height: 1.65;
+	color: #4B4A6B;
 }
 
-.zui-scope .alp-aos-tile__icon--alp {
-	color: #1E1B4B;
-	background: #EEF0FE;
-}
-
-.zui-scope .alp-aos-tile__icon--aos {
-	color: #FFFFFF;
-	background: #4F46E5;
-}
-
-.zui-scope .alp-aos-laptop__link {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 30px;
-	color: #4F46E5;
-	background: #FFFFFF;
-	border-radius: 999px;
-	box-shadow: 0 6px 14px rgba(30, 27, 75, 0.15);
-}
-
-.zui-scope .alp-aos-robot {
-	position: absolute;
-	top: 120px;
-	left: 0;
-	width: 210px;
-}
-
-/* Feature cards. */
-.zui-scope .alp-aos-features__title {
-	margin: 14px 0 18px;
-	font-size: 27px;
-	font-weight: 900;
-	letter-spacing: -0.01em;
-	color: #1E1B4B;
-}
-
-.zui-scope .alp-aos-features {
+.zui-scope .alp-aos-steps {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 	gap: 18px;
 }
 
-.zui-scope .alp-aos-feature {
+.zui-scope .alp-aos-step {
 	padding: 22px;
 	background: #FFFFFF;
-	border: 1px solid #E0E3FD;
-	border-radius: 16px;
-	box-shadow: 0 4px 14px rgba(30, 27, 75, 0.05);
+	border: 1px solid #E4E7F7;
+	border-radius: 14px;
 }
 
-.zui-scope .alp-aos-feature__top {
-	display: flex;
-	align-items: flex-start;
-	gap: 14px;
+.zui-scope .alp-aos-step__num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
 	margin-bottom: 14px;
-}
-
-.zui-scope .alp-aos-feature__icon {
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 46px;
-	height: 46px;
-	border-radius: 12px;
-}
-
-.zui-scope .alp-aos-feature__icon--tint {
-	color: #4F46E5;
-	background: #EEF0FE;
-}
-
-.zui-scope .alp-aos-feature__icon--indigo {
-	color: #818CF8;
-	background: #1E1B4B;
-}
-
-.zui-scope .alp-aos-feature__icon--periwinkle {
-	color: #FFFFFF;
-	background: #818CF8;
-}
-
-.zui-scope .alp-aos-feature__icon--deep {
+	font-size: 14px;
+	font-weight: 800;
 	color: #FFFFFF;
 	background: #4F46E5;
-}
-
-.zui-scope .alp-aos-feature__name {
-	margin: 0;
-	font-size: 16.5px;
-	line-height: 1.3;
-	color: #1E1B4B;
-}
-
-.zui-scope .alp-aos-feature__text {
-	margin: 0;
-	font-size: 14.5px;
-	line-height: 1.55;
-	color: #4B4A6B;
-}
-
-/* How It Works strip. */
-.zui-scope .alp-aos-how {
-	display: flex;
-	align-items: center;
-	gap: 22px;
-	margin-top: 26px;
-	padding: 22px 28px;
-	background: #1E1B4B;
-	border-radius: 18px;
-}
-
-.zui-scope .alp-aos-how__title {
-	margin: 0 12px 0 0;
-	font-size: 24px;
-	font-weight: 900;
-	color: #FFFFFF;
-	white-space: nowrap;
-}
-
-.zui-scope .alp-aos-how__step {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	gap: 14px;
-}
-
-.zui-scope .alp-aos-how__icon {
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 54px;
-	height: 54px;
-	color: #FFFFFF;
-	background: #818CF8;
 	border-radius: 50%;
 }
 
-.zui-scope .alp-aos-how__text {
-	font-size: 15.5px;
-	font-weight: 600;
-	line-height: 1.35;
-	color: #FFFFFF;
-}
-
-.zui-scope .alp-aos-how__arrow {
-	flex-shrink: 0;
-	color: #818CF8;
-}
-
-@media (max-width: 1280px) {
-	.zui-scope .alp-aos-hero {
-		grid-template-columns: 1fr;
-	}
-
-	.zui-scope .alp-aos-art {
-		display: none;
-	}
-
-	.zui-scope .alp-aos-features {
-		grid-template-columns: repeat(2, 1fr);
-	}
-
-	.zui-scope .alp-aos-how {
-		flex-wrap: wrap;
-	}
-
-	.zui-scope .alp-aos-how__arrow {
-		display: none;
-	}
-
-	.zui-scope .alp-aos-how__title {
-		flex-basis: 100%;
-	}
-}
-
-@media (max-width: 782px) {
-	.zui-scope .alp-aos-page {
-		padding: 8px 14px 24px;
-	}
-
-	.zui-scope .alp-aos-hero {
-		padding: 20px 0;
-	}
-
-	.zui-scope .alp-aos-hero__title {
-		font-size: 32px;
-	}
-
-	.zui-scope .alp-aos-features {
-		grid-template-columns: 1fr;
-	}
-
-	.zui-scope .alp-aos-ticket__code {
-		padding: 12px 22px 10px;
-	}
-
-	.zui-scope .alp-aos-ticket__value {
-		font-size: 30px;
-	}
-
-	.zui-scope .alp-aos-ticket__off > span {
-		font-size: 20px;
-	}
-}
-
-/* ─── ALP additions to the ported block: CTA row, ghost button, connected chip, prompt chips. ─── */
-.zui-scope .alp-aos-cta-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-}
-
-.zui-scope .alp-aos-cta--ghost {
-	background: #FFFFFF;
-	color: #4F46E5;
-	border: 1px solid #C7CCFB;
-	box-shadow: none;
-}
-
-.zui-scope .alp-aos-cta--ghost:hover {
-	background: #EEF0FE;
-	color: #4F46E5;
-}
-
-.zui-scope .alp-aos-connected {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	margin: 0 0 14px;
-	padding: 8px 14px;
-	background: #ECFDF5;
-	border: 1px solid #A7F3D0;
-	border-radius: 999px;
-	color: #047857;
-	font-size: 13px;
-	font-weight: 600;
-}
-
-.zui-scope .alp-aos-prompts {
-	padding: 28px 20px 10px;
-}
-
-.zui-scope .alp-aos-prompts__title {
-	margin: 0 0 12px;
-	font-size: 17px;
+.zui-scope .alp-aos-step__title {
+	margin: 0 0 8px;
+	font-size: 16px;
 	font-weight: 700;
 	color: #1E1B4B;
 }
 
-.zui-scope .alp-aos-prompt {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	margin: 0 8px 10px 0;
-	padding: 9px 16px;
-	background: #FFFFFF;
-	border: 1px solid #E0E3FD;
-	border-radius: 999px;
-	color: #1E1B4B;
-	font-size: 13px;
-	line-height: 1.4;
-	box-shadow: 0 1px 2px rgba(30, 27, 75, .05);
+.zui-scope .alp-aos-step__text {
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: #4B4A6B;
 }
 
-.zui-scope .alp-aos-prompt .zui-icon {
-	color: #4F46E5;
+/* ─── Can do / will not do + demo chat ─────────────────────────────────── */
+.zui-scope .alp-aos-cols {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr;
+	gap: 24px;
+	margin-top: 28px;
+	align-items: start;
+}
+
+.zui-scope .alp-aos-cando {
+	padding: 26px 28px;
+	background: #FFFFFF;
+	border: 1px solid #E4E7F7;
+	border-radius: 14px;
+}
+
+.zui-scope .alp-aos-cando__title {
+	margin: 0 0 14px;
+	font-size: 17px;
+	font-weight: 800;
+	color: #1E1B4B;
+}
+
+.zui-scope .alp-aos-cando__title--wont {
+	margin-top: 24px;
+	padding-top: 22px;
+	border-top: 1px solid #ECEEF8;
+}
+
+.zui-scope .alp-aos-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zui-scope .alp-aos-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 12px;
+	font-size: 14px;
+	color: #1E1B4B;
+}
+
+.zui-scope .alp-aos-list li:last-child {
+	margin-bottom: 0;
+}
+
+.zui-scope .alp-aos-list__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+}
+
+.zui-scope .alp-aos-list__icon--ok {
+	color: #0A7D36;
+	background: #E7F7EC;
+}
+
+.zui-scope .alp-aos-list__icon--no {
+	color: #B91C1C;
+	background: #FDEBEB;
+}
+
+.zui-scope .alp-aos-tag {
+	padding: 2px 10px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #4B5563;
+	background: #EEF0F4;
+	border-radius: 6px;
+}
+
+.zui-scope .alp-aos-list code,
+.zui-scope .alp-aos-chat code {
+	padding: 1px 6px;
+	font-size: 12px;
+	color: #4B5563;
+	background: #EEF0F4;
+	border-radius: 5px;
+}
+
+/* Demo chat. */
+.zui-scope .alp-aos-chat {
+	padding: 18px 20px;
+	background: #FFFFFF;
+	border: 1px solid #E4E7F7;
+	border-radius: 14px;
+}
+
+.zui-scope .alp-aos-chat__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 14px;
+}
+
+.zui-scope .alp-aos-chat__status {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #1E1B4B;
+}
+
+.zui-scope .alp-aos-chat__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #22C55E;
+}
+
+.zui-scope .alp-aos-chat__demo {
+	padding: 3px 10px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #6B7280;
+	background: #F3F4F6;
+	border-radius: 999px;
+}
+
+.zui-scope .alp-aos-bubble {
+	max-width: 92%;
+	margin: 0 0 10px;
+	padding: 10px 14px;
+	font-size: 13px;
+	line-height: 1.5;
+	border-radius: 12px;
+}
+
+.zui-scope .alp-aos-bubble--user {
+	margin-left: auto;
+	color: #FFFFFF;
+	background: #4F46E5;
+	border-bottom-right-radius: 4px;
+}
+
+.zui-scope .alp-aos-bubble--agent {
+	margin-right: auto;
+	color: #1E1B4B;
+	background: #F3F4F8;
+	border-bottom-left-radius: 4px;
+}
+
+.zui-scope .alp-aos-bubble--agent p {
+	margin: 0 0 6px;
+	font-size: 13px;
+}
+
+.zui-scope .alp-aos-bubble--agent p:last-child {
+	margin-bottom: 0;
+}
+
+.zui-scope .alp-aos-chat__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+}
+
+.zui-scope .alp-aos-chat__foot {
+	margin: 14px 0 0;
+	padding-top: 12px;
+	font-size: 12px;
+	color: #6B7280;
+	border-top: 1px solid #ECEEF8;
+}
+
+/* ─── Trust cards ──────────────────────────────────────────────────────── */
+.zui-scope .alp-aos-trust {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+	margin-top: 24px;
+}
+
+.zui-scope .alp-aos-trust__card {
+	display: flex;
+	gap: 14px;
+	padding: 22px;
+	background: #FFFFFF;
+	border: 1px solid #E4E7F7;
+	border-radius: 14px;
+}
+
+.zui-scope .alp-aos-trust__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 42px;
+	height: 42px;
+	color: #4F46E5;
+	background: #E0E3FD;
+	border-radius: 11px;
+}
+
+.zui-scope .alp-aos-trust__title {
+	margin: 0 0 6px;
+	font-size: 15px;
+	font-weight: 800;
+	color: #1E1B4B;
+}
+
+.zui-scope .alp-aos-trust__text {
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: #4B4A6B;
+}
+
+/* ─── Closing call to action ───────────────────────────────────────────── */
+.zui-scope .alp-aos-band {
+	display: grid;
+	grid-template-columns: 1.5fr 1fr;
+	gap: 28px;
+	align-items: center;
+	margin-top: 28px;
+	padding: 34px 38px;
+	color: #FFFFFF;
+	background: #3730A3;
+	border-radius: 20px;
+}
+
+.zui-scope .alp-aos-band__title {
+	margin: 0 0 12px;
+	font-size: 24px;
+	font-weight: 800;
+	color: #FFFFFF;
+}
+
+.zui-scope .alp-aos-band__text {
+	margin: 0 0 18px;
+	font-size: 14px;
+	line-height: 1.65;
+	color: #D9DCFB;
+	max-width: 640px;
+}
+
+.zui-scope .alp-aos-band__links {
+	display: flex;
+	gap: 22px;
+	margin: 0;
+}
+
+.zui-scope .alp-aos-band__links a {
+	font-size: 13px;
+	font-weight: 700;
+	color: #FFFFFF;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.zui-scope .alp-aos-band__ctas {
+	justify-self: end;
+	text-align: right;
+}
+
+.zui-scope .alp-aos-band__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: flex-end;
+}
+
+.zui-scope .alp-aos-cta--band-ghost {
+	color: #FFFFFF;
+	background: transparent;
+	border: 1.5px solid rgba(255, 255, 255, 0.55);
+	box-shadow: none;
+}
+
+.zui-scope .alp-aos-cta--band-ghost:hover,
+.zui-scope .alp-aos-cta--band-ghost:focus {
+	color: #FFFFFF;
+	background: rgba(255, 255, 255, 0.1);
+	box-shadow: none;
+}
+
+.zui-scope .alp-aos-cta--band-solid {
+	color: #3730A3;
+	background: #FFFFFF;
+	box-shadow: none;
+}
+
+.zui-scope .alp-aos-cta--band-solid:hover,
+.zui-scope .alp-aos-cta--band-solid:focus {
+	color: #312E81;
+	background: #EEF1FE;
+	box-shadow: none;
+}
+
+.zui-scope .alp-aos-band__offer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin: 14px 0 0;
+	font-size: 13px;
+	color: #D9DCFB;
+}
+
+.zui-scope .alp-aos-code--band {
+	color: #92400E;
+	background: #FEF3C7;
+	border-color: #F59E0B;
+}
+
+/* ─── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 1280px) {
+	.zui-scope .alp-aos-steps {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 1100px) {
+	.zui-scope .alp-aos-banner,
+	.zui-scope .alp-aos-cols,
+	.zui-scope .alp-aos-band {
+		grid-template-columns: 1fr;
+	}
+
+	.zui-scope .alp-aos-trust {
+		grid-template-columns: 1fr;
+	}
+
+	.zui-scope .alp-aos-band__ctas {
+		justify-self: start;
+		text-align: left;
+	}
+
+	.zui-scope .alp-aos-band__buttons {
+		justify-content: flex-start;
+	}
+
+	.zui-scope .alp-aos-band__offer {
+		justify-content: flex-start;
+	}
+}
+
+@media (max-width: 680px) {
+	.zui-scope .alp-aos-page {
+		padding: 14px 16px 28px;
+	}
+
+	.zui-scope .alp-aos-banner {
+		padding: 24px 20px;
+	}
+
+	.zui-scope .alp-aos-steps {
+		grid-template-columns: 1fr;
+	}
+
+	.zui-scope .alp-aos-banner__title {
+		font-size: 26px;
+	}
+
+	.zui-scope .alp-aos-band {
+		padding: 26px 22px;
+	}
+}
+
+/* ─── ALP additions: tool-slug chips in the can-do list and demo chat ──── */
+.zui-scope .alp-aos-list__body {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.zui-scope .alp-aos-list--can li {
+	align-items: flex-start;
+}
+
+.zui-scope .alp-aos-list--can .alp-aos-list__icon {
+	margin-top: 2px;
+}
+
+.zui-scope .alp-aos-list__tool {
+	align-self: flex-start;
+	padding: 2px 8px;
+	font-size: 11.5px;
+	color: #4F46E5;
+	background: #EEF1FE;
+	border-radius: 6px;
+	word-break: break-all;
+}
+
+.zui-scope .alp-aos-tag--change {
+	color: #92400E;
+	background: #FEF3C7;
+}
+
+.zui-scope .alp-aos-chat__tool {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 10px;
+	color: #4F46E5;
+	font-size: 11.5px;
+}
+
+.zui-scope .alp-aos-chat__tool code {
+	padding: 2px 8px;
+	font-size: 11.5px;
+	color: #4F46E5;
+	background: #EEF1FE;
+	border-radius: 6px;
+	word-break: break-all;
 }

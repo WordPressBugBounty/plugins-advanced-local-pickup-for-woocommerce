@@ -35,6 +35,13 @@ class WCLP_MCP_Bridge {
 	const SLUG = 'advanced-local-pickup';
 
 	/**
+	 * Key the Agents OS skill is offered under. One key for the free and PRO
+	 * builds: only one of them runs on a site, and an upgrade refreshes the
+	 * same skill.
+	 */
+	const SKILL_KEY = 'advanced-local-pickup/local-pickup';
+
+	/**
 	 * Shipping method ids recognised as local pickup (classic + checkout block).
 	 */
 	const PICKUP_METHODS = array( 'local_pickup', 'pickup_location' );
@@ -53,6 +60,65 @@ class WCLP_MCP_Bridge {
 		add_action( 'zorem_mcp_loaded', array( __CLASS__, 'register' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_ability_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		// Offer the "Running local pickup" skill to the Agents OS Skills tab.
+		add_filter( 'ai_agent_os_plugin_skills', array( __CLASS__, 'add_plugin_skill' ) );
+	}
+
+	/**
+	 * Offer the plugin's skill.md to Agents OS (its Skills tab).
+	 *
+	 * Stands down when the PRO build is active — PRO offers the same skill
+	 * key with the richer tool set.
+	 *
+	 * @param mixed $skills Skills offered by plugins, keyed "namespace/slug".
+	 * @return array
+	 */
+	public static function add_plugin_skill( $skills ) {
+		$skills = (array) $skills;
+		if ( class_exists( 'Zorem_Local_Pickup_Pro', false ) || class_exists( 'Advanced_local_pickup_PRO', false ) ) {
+			return $skills;
+		}
+
+		$file = __DIR__ . '/abilities/skill.md';
+		if ( ! is_readable( $file ) ) {
+			return $skills;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a file shipped inside this plugin, not a URL.
+		$content = (string) file_get_contents( $file );
+		// Drop the YAML header; Agents OS takes title/description from below.
+		$content = trim( (string) preg_replace( '/\A---\R.*?\R---\R/s', '', $content ) );
+		if ( '' === $content ) {
+			return $skills;
+		}
+
+		$skills[ self::SKILL_KEY ] = array(
+			'title'       => __( 'Running local pickup', 'advanced-local-pickup-for-woocommerce' ),
+			'description' => __( 'How to see what is waiting for pickup, check pickup orders and locations, and read the pickup settings.', 'advanced-local-pickup-for-woocommerce' ),
+			'content'     => $content,
+			'abilities'   => self::skill_abilities(),
+			'requires'    => array( self::SLUG . '/list-pickup-orders' ),
+		);
+
+		return $skills;
+	}
+
+	/**
+	 * Ability names the skill is about — every tool this plugin registers.
+	 *
+	 * @return string[]
+	 */
+	protected static function skill_abilities() {
+		$names = array();
+		if ( class_exists( 'Zorem_MCP_Registry' ) ) {
+			$package = Zorem_MCP_Registry::instance()->plugin( self::SLUG );
+			if ( $package && ! empty( $package['tools'] ) ) {
+				foreach ( array_keys( (array) $package['tools'] ) as $tool_slug ) {
+					$names[] = self::SLUG . '/' . $tool_slug;
+				}
+			}
+		}
+		return $names;
 	}
 
 	/**
@@ -234,6 +300,11 @@ class WCLP_MCP_Bridge {
 							'destructiveHint' => $destructive,
 							'destructive'     => $destructive,
 						),
+						// Agents OS risk tier, declared so the admin shows the
+						// author's word instead of an inferred guess.
+						'zorem'        => array(
+							'risk' => $destructive ? 'destructive' : ( $writes ? 'write' : 'read' ),
+						),
 					),
 				)
 			);
@@ -271,9 +342,12 @@ class WCLP_MCP_Bridge {
 	}
 
 	/**
-	 * Make a JSON Schema safe for strict clients: `properties` must serialise as
-	 * an object ({}), and an empty PHP array becomes [] in JSON. Recurses through
-	 * nested object properties and array items.
+	 * Make a JSON Schema safe for strict clients: the top-level `properties`
+	 * must serialise as an object ({}), and an empty PHP array becomes [] in
+	 * JSON. Top level ONLY — Agents OS re-encodes the schema on its MCP
+	 * route, where a nested injected empty object comes back as [] and
+	 * strict clients then drop the whole tool. A nested node that declares
+	 * no type (a free-form value) is valid as it stands.
 	 *
 	 * @param mixed $schema Schema fragment.
 	 * @return mixed
@@ -283,20 +357,8 @@ class WCLP_MCP_Bridge {
 			return $schema;
 		}
 
-		$is_object = ! isset( $schema['type'] ) || 'object' === $schema['type'];
-
-		if ( $is_object && ( ! isset( $schema['properties'] ) || ( is_array( $schema['properties'] ) && empty( $schema['properties'] ) ) ) ) {
+		if ( ! isset( $schema['properties'] ) || ( is_array( $schema['properties'] ) && empty( $schema['properties'] ) ) ) {
 			$schema['properties'] = new stdClass();
-		}
-
-		if ( isset( $schema['properties'] ) && is_array( $schema['properties'] ) ) {
-			foreach ( $schema['properties'] as $key => $child ) {
-				$schema['properties'][ $key ] = self::normalize_schema( $child );
-			}
-		}
-
-		if ( isset( $schema['items'] ) ) {
-			$schema['items'] = self::normalize_schema( $schema['items'] );
 		}
 
 		return $schema;

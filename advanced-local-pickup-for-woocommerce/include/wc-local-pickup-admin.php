@@ -161,12 +161,7 @@ class WC_Local_Pickup_Admin {
 				</nav>
 			</header>
 
-			<?php
-			// Black Friday ALP PRO banner, shown only while the sale runs (Nov 19 – Dec 1, 2026).
-			if ( class_exists( 'WC_ALP_Admin_Notices_Under_WC_Admin' ) && WC_ALP_Admin_Notices_Under_WC_Admin::alp_is_bfcm_running() ) {
-				include 'views/zui-pro-offer-banner.php';
-			}
-			?>
+			<?php do_action( 'zorem_notices_banner', 'alp-free' ); ?>
 
 			<div class="woocommerce wclp_admin_layout">
 				<div class="wclp_admin_content">

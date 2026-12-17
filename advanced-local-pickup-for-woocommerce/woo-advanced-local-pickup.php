@@ -6,7 +6,7 @@
 * Description: Enhance your WooCommerce store's local pickup service with Advanced Local Pickup for WooCommerce. This powerful tool expands on the standard Local Pickup shipping method, offering a streamlined and efficient way to manage in-store pickups. Simplify your process and improve customer satisfaction with Advanced Local Pickup for WooCommerce.
 * Author: zorem
 * Author URI: https://www.zorem.com/
-* Version: 1.9.6
+* Version: 1.9.7
 * License: GPLv2 or later
 * License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * Text Domain: advanced-local-pickup-for-woocommerce
@@ -32,7 +32,7 @@ class Woocommerce_Local_Pickup {
 	 *
 	 * @var string
 	 */
-	public $version = '1.9.6';
+	public $version = '1.9.7';
 	public $admin;
 	public $install;
 	public $table;
@@ -52,9 +52,22 @@ class Woocommerce_Local_Pickup {
 		if ( !$this->is_alp_pro_active() ) {
 			if ( $this->is_wc_active() ) {
 				$this->includes();
-				$this->init();			
+				$this->init();
 				add_action( 'plugins_loaded', array( $this, 'on_plugins_loaded' ) );
 				add_action( 'admin_footer', array( $this, 'uninstall_notice') );
+
+				// Messages from zorem.com (shared library, see include/zorem-notices/).
+				require_once $this->get_plugin_path() . '/include/zorem-notices/loader.php';
+				Zorem_Notices::register( 'alp-free', $this->version, array(
+					'type'             => 'free',
+					'settings_screens' => array( 'woocommerce_page_local_pickup' ),
+					// Banners show where the settings page calls zorem_notices_banner.
+					'banner'           => true,
+					// The existing zorem tracking permission. Only read here.
+					'tracking'         => function () {
+						return 1 === (int) get_option( 'advanced_local_pickup_for_woocommerce_enable_usage_data', 0 );
+					},
+				) );
 			}
 		}
 	}
@@ -367,7 +380,7 @@ class Woocommerce_Local_Pickup {
 		if ( file_exists( $alp_overrides_css_path ) ) {
 			// filemtime() so alp-overrides.css edits cache-bust automatically — the
 			// VERSION file only bumps on a full ZUI library sync, which would leave
-			// local override edits (e.g. the Black Friday banner) serving a stale copy.
+			// local override edits serving a stale copy.
 			$alp_overrides_ver = filemtime( $alp_overrides_css_path );
 			wp_enqueue_style( 'alp-zui-overrides', plugin_dir_url( __FILE__ ) . 'assets/zui/css/alp-overrides.css', array( 'alp-zui' ), $alp_overrides_ver );
 		}

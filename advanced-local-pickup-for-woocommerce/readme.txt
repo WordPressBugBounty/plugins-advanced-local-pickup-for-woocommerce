@@ -3,7 +3,7 @@ Contributors: zorem,gaurav1092,eranzorem,virendesai
 Tags: local pickup, click and collect, in-store pickup, ready for pickup, pickup notifications
 Requires at least: 5.5
 Tested up to: 7.2
-Stable tag: 1.9.6
+Stable tag: 1.9.7
 Requires PHP: 7.0
 WC requires at least: 5.0
 WC tested up to: 11.3.2
@@ -215,7 +215,23 @@ Two: **Ready for Pickup** and **Picked Up**. Both appear in the WooCommerce orde
 
 Yes. Pickup instructions can be displayed on the order received page straight after checkout, and optionally in the Processing order email, so customers know where and when to collect before the order is even ready.
 
+== External services ==
+
+This plugin connects to zorem.com to show news, offers and important updates from Zorem in your WordPress admin.
+
+* **Getting messages:** about every 12 hours, in the background, the plugin downloads the current list of messages from https://www.zorem.com. The request contains no information about your store. As with any web request, our server sees your server's IP address.
+* **View and dismiss statistics:** only if you opted in to share usage data, the plugin also sends which messages were shown or dismissed and on which day, the plugin version, your site language and an anonymous site ID. Nothing is sent without that opt-in.
+* **Buttons in a message:** when you click one, your browser opens zorem.com, which counts the click and takes you to the page.
+
+You can dismiss a message at any time. To turn all messages off, add `define( 'ZOREM_DISABLE_NOTICES', true );` to your wp-config.php file.
+
+This service is provided by Zorem: [Terms](https://www.zorem.com/terms-conditions/), [Privacy policy](https://www.zorem.com/privacy-policy/).
+
 == Changelog ==
+
+= 1.9.7 =   
+* Enhancement – Agents OS: add banner + Local Pickup Agent section — ALP (Free + PRO).
+* Dev – Tested with WooCommerce 10.3.2 and WordPress 7.2.
 
 = 1.9.6 =
 * Fix - Fix PHP Warning: Undefined array key "wc-ready-pickup" on Plugins page (uninstall_notice).
